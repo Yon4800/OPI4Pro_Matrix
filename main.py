@@ -319,6 +319,7 @@ def job_periodic():
         print(f"[{BOT_NAME}] Error in job_periodic: {ex}")
 
 
+schedule.every().day.at("07:00").do(job_periodic)
 schedule.every().day.at("12:00").do(job_periodic)
 schedule.every().day.at("15:00").do(job_periodic)
 schedule.every().day.at("22:00").do(job_periodic)
