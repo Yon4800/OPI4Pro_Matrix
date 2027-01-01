@@ -43,6 +43,7 @@ ADMIN_USERS = [
 
 APIKEY = os.getenv("APIKEY", "")
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+GEMINI_THINKING_LEVEL = os.getenv("GEMINI_THINKING_LEVEL", "").strip().lower()
 FALLBACK_MODELS = [GEMINI_MODEL, "gemini-2.5-flash", "gemini-2.0-flash"]
 
 MAX_RESPONSE_CHARS = 200
@@ -128,6 +129,45 @@ MatrixのBotです。
 """.strip()
 
 
+def build_thinking_config(model_name: str, level: str = GEMINI_THINKING_LEVEL):
+    """
+    GEMINI_THINKING_LEVEL (off / minimal / low / medium / high / 数値) を
+    モデル世代に合わせて types.ThinkingConfig に変換する。
+    """
+    lvl = (level or "").strip().lower()
+    if not lvl or lvl in ("default", "auto"):
+        return None
+    m_low = (model_name or "").lower()
+    if ("2.0" in m_low or "1.5" in m_low) and "thinking" not in m_low:
+        return None
+
+    budget_map = {
+        "off": 0,
+        "none": 0,
+        "minimal": 128,
+        "low": 1024,
+        "medium": 4096,
+        "high": 8192,
+    }
+    try:
+        if lvl.lstrip("-").isdigit():
+            return types.ThinkingConfig(thinking_budget=int(lvl))
+        if "2.5" in m_low:
+            if lvl in budget_map:
+                return types.ThinkingConfig(thinking_budget=budget_map[lvl])
+            return None
+        if lvl in ("off", "none"):
+            lvl = "minimal"
+        if lvl in ("minimal", "low", "medium", "high"):
+            try:
+                return types.ThinkingConfig(thinking_level=lvl.upper())
+            except Exception:
+                return types.ThinkingConfig(thinking_budget=budget_map.get(lvl, 1024))
+    except Exception:
+        return None
+    return None
+
+
 def generate_text_with_retry(system_instruction: str, contents, retries_per_model: int = 2) -> str:
     """Gemini API 呼び出し（429/503リトライ＆モデルフォールバック付き）"""
     if not client:
@@ -138,11 +178,15 @@ def generate_text_with_retry(system_instruction: str, contents, retries_per_mode
         if not model_name:
             continue
         tried.append(model_name)
+        thinking_cfg = build_thinking_config(model_name)
         for attempt in range(retries_per_model):
             try:
+                cfg_kwargs = {"system_instruction": system_instruction}
+                if thinking_cfg is not None:
+                    cfg_kwargs["thinking_config"] = thinking_cfg
                 res = client.models.generate_content(
                     model=model_name,
-                    config=types.GenerateContentConfig(system_instruction=system_instruction),
+                    config=types.GenerateContentConfig(**cfg_kwargs),
                     contents=contents,
                 )
                 if res and res.text:
@@ -150,6 +194,9 @@ def generate_text_with_retry(system_instruction: str, contents, retries_per_mode
             except Exception as e:
                 last_err = e
                 err_str = str(e)
+                if thinking_cfg is not None and ("thinking" in err_str.lower() or "400" in err_str):
+                    thinking_cfg = None
+                    continue
                 if any(code in err_str for code in ("429", "503", "RESOURCE_EXHAUSTED", "UNAVAILABLE")):
                     time.sleep(1.5 * (attempt + 1))
                     continue
