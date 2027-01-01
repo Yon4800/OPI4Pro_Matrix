@@ -97,6 +97,48 @@ def strip_mentions_from_text(text: str) -> str:
     return text.strip()
 
 
+def choose_topic_reaction(
+    text: str,
+    default_emoji: str = "🤔",
+    has_image: bool = False,
+) -> str:
+    """
+    発言内容（話題）や画像添付の有無に応じてリアクション絵文字を動的に選ぶ。
+    """
+    if has_image and (not text or len(text.strip()) < 4):
+        return "🖼️"
+
+    t = (text or "").lower()
+
+    rules = [
+        (("おはよう", "おっは", "朝"), "☀️"),
+        (("おやすみ", "寝る", "眠い", "ねむ"), "🌙"),
+        (("こんばんは", "こんにちは", "やあ", "ハロー", "hello", "hi"), "👋"),
+        (("ありがとう", "感謝", "助かる", "サンキュー", "thx"), "✨"),
+        (("すごい", "えらい", "最高", "天才", "好き", "かわいい", "神"), "❤️"),
+        (("草", "www", "ｗｗｗ", "笑", "ワロタ", "面白", "ウケ"), "🤣"),
+        (("水", "風呂", "濡れ", "ぶっ壊", "ざーこ", "雑魚", "ばか", "バカ", "むかつ", "許さん"), "💢"),
+        (("陰謀", "秘密", "宇宙", "電波", "政府", "結社", "都市伝説", "監視", "黒幕", "洗脳", "ufo"), "🛸"),
+        (("マイクラ", "minecraft", "ゲーム", "game", "プレイ"), "🎮"),
+        (("曲", "歌", "音楽", "bgm", "メロディ", "リズム", "作曲"), "🎵"),
+        (("飯", "ごはん", "ご飯", "ラーメン", "カレー", "肉", "寿司", "おやつ", "腹減", "食べ", "美味", "うまい"), "🍽️"),
+        (("疲れ", "しんどい", "仕事", "社畜", "残業", "だるい", "つらい"), "☕"),
+        (("天気", "雨", "晴れ", "雪", "台風", "気温", "湿度", "気圧", "暑", "寒"), "🌤️"),
+        (("sudo", "rm -rf", "エラー", "バグ", "クラッシュ", "カーネル", "パニック"), "🔥"),
+        (("cpu", "ram", "メモリ", "sbc", "linux", "ubuntu", "サーバー", "server", "nvme", "soc", "npu", "コード", "プログラム", "回線", "wi-fi", "wifi", "matrix"), "💻"),
+        (("?", "？", "教えて", "どう思う", "なぜ", "なんで", "なに", "何"), "🤔"),
+    ]
+
+    for keywords, emoji in rules:
+        if any(kw in t for kw in keywords):
+            return emoji
+
+    if has_image:
+        return "👀"
+
+    return default_emoji
+
+
 class MatrixClient:
     """
     軽量な Matrix Client-Server API v3 クライアント（requests ベース）。
@@ -320,6 +362,24 @@ class MatrixClient:
         except Exception as e:
             print(f"[MatrixClient] react error: {e}")
             return None
+
+    def set_typing(self, room_id: str, typing: bool = True, timeout_ms: int = 30000) -> bool:
+        """ルームに入力中インジケーター（typing通知）を送信する"""
+        if not self.user_id:
+            return False
+        try:
+            encoded_room = urllib.parse.quote(room_id, safe="")
+            encoded_user = urllib.parse.quote(self.user_id, safe="")
+            url = f"{self.base_url}/_matrix/client/v3/rooms/{encoded_room}/typing/{encoded_user}"
+            payload: Dict[str, Any] = {"typing": bool(typing)}
+            if typing:
+                payload["timeout"] = int(timeout_ms)
+            res = self.session.put(url, json=payload, timeout=8)
+            res.raise_for_status()
+            return True
+        except Exception as e:
+            print(f"[MatrixClient] set_typing error: {e}")
+            return False
 
     def upload_media(self, file_path: str, content_type: Optional[str] = None) -> Optional[str]:
         """メディアをホームサーバーにアップロードし、mxc:// URI を返す"""

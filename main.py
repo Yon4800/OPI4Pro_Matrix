@@ -20,6 +20,7 @@ except ImportError:
 from matrix_client import (
     MatrixClient,
     ProcessedStore,
+    choose_topic_reaction,
     enforce_max_length,
     strip_mentions_from_text,
 )
@@ -418,9 +419,9 @@ async def handle_event(room_id: str, event: dict):
             )
 
         await asyncio.to_thread(mx.react, room_id, event_id, "💬")
-        await asyncio.sleep(random.uniform(3.0, 5.5))
-
+        await asyncio.to_thread(mx.set_typing, room_id, True, 30000)
         try:
+            await asyncio.sleep(random.uniform(3.0, 5.5))
             raw_reply = await asyncio.to_thread(generate_text_with_retry, instruction, history)
             clean_reply = enforce_max_length(strip_mentions_from_text(raw_reply), body_limit)
             final_text = f"{clean_reply}{suffix}" if suffix else clean_reply
@@ -436,6 +437,8 @@ async def handle_event(room_id: str, event: dict):
             print(f"[{BOT_NAME}] [+TALK] Step {current_step}/{len(TALK_ORDER)} sent.")
         except Exception as e:
             print(f"[{BOT_NAME}] Error in +TALK: {e}")
+        finally:
+            await asyncio.to_thread(mx.set_typing, room_id, False)
         return
 
     # 2. 自分宛てメンション / コマンド判定 (+LLM, +M)
@@ -466,13 +469,20 @@ async def handle_event(room_id: str, event: dict):
     current_time = datetime.now().strftime("%Y年%m月%d日 %H:%M")
 
     if is_llm:
-        await asyncio.to_thread(mx.react, room_id, event_id, "🤔")
+        await asyncio.to_thread(mx.set_typing, room_id, True, 30000)
         try:
             history = await asyncio.to_thread(build_room_history_contents, room_id, event_id, 8)
             image_parts = await asyncio.to_thread(mx.extract_image_parts, event, room_id)
 
             user_input = re.sub(r"\+LLM", "", note_text, flags=re.IGNORECASE)
             user_input = strip_mentions_from_text(user_input)
+            react_emoji = choose_topic_reaction(
+                user_input,
+                default_emoji="😏",
+                has_image=bool(image_parts),
+            )
+            await asyncio.to_thread(mx.react, room_id, event_id, react_emoji)
+
             if not user_input:
                 user_input = "この画像を見て感想を言ってください！" if image_parts else "こんにちは！お話ししましょう。"
 
@@ -487,9 +497,12 @@ async def handle_event(room_id: str, event: dict):
         except Exception as e:
             print(f"[{BOT_NAME}] Error generating response: {e}")
             await reply_text("予期せぬエラーが発生したわ。何やってるんですか、エラーが出ないのは常識ですよね？？？")
+        finally:
+            await asyncio.to_thread(mx.set_typing, room_id, False)
 
     elif is_m:
         await asyncio.to_thread(mx.react, room_id, event_id, "⏱️")
+        await asyncio.to_thread(mx.set_typing, room_id, True, 60000)
         try:
             results = None
             try:
@@ -526,6 +539,8 @@ async def handle_event(room_id: str, event: dict):
         except Exception as e:
             print(f"[{BOT_NAME}] Error in +M: {e}")
             await reply_text("回線速度の測定中にエラーが出たわ。回線管理もろくにできないんですか？？？")
+        finally:
+            await asyncio.to_thread(mx.set_typing, room_id, False)
 
 
 async def sync_runner():
