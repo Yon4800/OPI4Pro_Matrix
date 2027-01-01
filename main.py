@@ -46,7 +46,10 @@ GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
 GEMINI_THINKING_LEVEL = os.getenv("GEMINI_THINKING_LEVEL", "").strip().lower()
 FALLBACK_MODELS = [GEMINI_MODEL, "gemini-2.5-flash", "gemini-2.0-flash"]
 
-MAX_RESPONSE_CHARS = 200
+try:
+    MAX_RESPONSE_CHARS = max(20, int(os.getenv("MAX_RESPONSE_CHARS", "200")))
+except ValueError:
+    MAX_RESPONSE_CHARS = 200
 BOT_NAME = "OrangePi_4_Pro"
 
 BOT_USER_IDS = {
