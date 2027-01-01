@@ -322,7 +322,6 @@ def job_periodic():
 schedule.every().day.at("12:00").do(job_periodic)
 schedule.every().day.at("15:00").do(job_periodic)
 schedule.every().day.at("22:00").do(job_periodic)
-schedule.every().day.at("02:00").do(job_periodic)
 
 
 async def scheduler_loop():
