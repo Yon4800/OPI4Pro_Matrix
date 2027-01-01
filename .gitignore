@@ -1,0 +1,6 @@
+.env
+__pycache__/
+*.pyc
+processed_event_ids.json
+sync_token.json
+speedtest_history.json
