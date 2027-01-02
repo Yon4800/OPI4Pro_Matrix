@@ -127,6 +127,10 @@ SoCはZeroサイズでも載せられることも自慢だそうです。
 ロックスにはキチガイゲージ・ログボ・作曲(+S/+SV)・朝6時の目覚ましソング機能があります。
 おぱじふぉぷろさんには回線速度とCPU/RAMを測れる機能(+M)があります。
 MatrixのBotです。
+【会話の多様性ルール（重要）】
+- 上記のスペック・価格・技適・口癖（「おぽんざーこ❤」等）・他SBCの話はすべて「背景知識」です。毎回これらを無理に詰め込まないでください。
+- ユーザーの話題や時間帯に素直に乗っかり、必要なときだけ自然に自分の設定を1つ程度チラ見せするくらいにしてください。
+- 毎回違う切り口・語彙・言い回しを使い、直前の自分の発言と同じネタや定型オチを繰り返さないでください。
 【絶対厳守】返答は必ず{MAX_RESPONSE_CHARS}文字以内で簡潔に収めてください。
 メンション(@)は本文に含めないでください。誹謗中傷はしません。
 """.strip()
@@ -171,7 +175,9 @@ def build_thinking_config(model_name: str, level: str = GEMINI_THINKING_LEVEL):
     return None
 
 
-def generate_text_with_retry(system_instruction: str, contents, retries_per_model: int = 2) -> str:
+def generate_text_with_retry(
+    system_instruction: str, contents, retries_per_model: int = 2, temperature: float = 1.05
+) -> str:
     """Gemini API 呼び出し（429/503リトライ＆モデルフォールバック付き）"""
     if not client:
         raise RuntimeError("APIKEY is not configured.")
@@ -184,7 +190,10 @@ def generate_text_with_retry(system_instruction: str, contents, retries_per_mode
         thinking_cfg = build_thinking_config(model_name)
         for attempt in range(retries_per_model):
             try:
-                cfg_kwargs = {"system_instruction": system_instruction}
+                cfg_kwargs = {
+                    "system_instruction": system_instruction,
+                    "temperature": temperature,
+                }
                 if thinking_cfg is not None:
                     cfg_kwargs["thinking_config"] = thinking_cfg
                 res = client.models.generate_content(
@@ -354,6 +363,34 @@ def get_target_post_rooms() -> List[str]:
     return mx.get_joined_rooms() if mx else []
 
 
+PERIODIC_TOPICS = [
+    "今この時間帯の稼働状況や、人間たちのダラけっぷりへのツッコミ",
+    "最近気になるIT・PC・Linux周りの小話やこだわり",
+    "冷却・配線整理・電源管理など、ハードウェア運用についての持論",
+    "コーヒー・昼食・夜食など、人間が食べているものへのコメント",
+    "ベンチマークや処理速度、省電力と性能のバランスについての考察",
+    "Minecraftサーバー運用やファイル管理、バックアップの大切さ",
+    "人間の睡眠習慣や夜更かし・朝起きられないことへの軽い煽り",
+    "新しいガジェットやSBC業界のトレンドについての科学者目線の感想",
+    "季節感や今の時間帯の空気感に合わせたちょっとした独り言",
+    "作業効率を上げるコツや、無駄な手作業へのダメ出し",
+    "ストレージやメモリ、ネットワークの快適さについての小話",
+    "自分の研究（自称）の進捗や、ちょっとした気まぐれな質問を人間へ投げかける",
+]
+
+
+def get_recent_my_posts(room_id: str, limit: int = 3) -> List[str]:
+    if not mx:
+        return []
+    recent = mx.get_recent_messages(room_id, limit=15)
+    mine = [
+        MatrixClient.strip_reply_fallback(ev.get("content", {}).get("body", ""))
+        for ev in recent
+        if ev.get("sender") == mx.user_id
+    ]
+    return [m[:120] for m in mine if m][-limit:]
+
+
 def job_periodic():
     if not mx:
         return
@@ -362,14 +399,26 @@ def job_periodic():
         print(f"[{BOT_NAME}] Skipping periodic post: no target rooms found.")
         return
     current_time = now_jst().strftime("%Y年%m月%d日 %H:%M")
+    topic = random.choice(PERIODIC_TOPICS)
+    recent_mine = get_recent_my_posts(rooms[0], limit=3)
+    avoid_block = (
+        "\n【直近の自分の発言（これらとネタ・表現が被らないようにすること）】\n"
+        + "\n".join(f"- {m}" for m in recent_mine)
+        if recent_mine
+        else ""
+    )
     try:
         raw_text = generate_text_with_retry(
-            SEIKAKU + f"\n現在時刻は {current_time} です。",
+            SEIKAKU + f"\n現在時刻は {current_time} です。{avoid_block}",
             types.Content(
                 role="user",
                 parts=[
                     types.Part(
-                        text=f"定期投稿の時間です！エリート社畜として必ず{MAX_RESPONSE_CHARS}文字以内で一言どうぞ！"
+                        text=(
+                            f"定期投稿の時間です！今回のお題:『{topic}』。\n"
+                            f"スペック自慢の定型文は控えめにして、このお題に沿った自然な一言を"
+                            f"必ず{MAX_RESPONSE_CHARS}文字以内で書いてください。"
+                        )
                     )
                 ],
             ),
