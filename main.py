@@ -37,7 +37,8 @@ MATRIX_POST_ROOMS = [
 AUTO_JOIN_INVITE = os.getenv("AUTO_JOIN_INVITE", "true").lower() in ("1", "true", "yes")
 IGNORE_BOT_ACCOUNTS = os.getenv("IGNORE_BOT_ACCOUNTS", "true").lower() in ("1", "true", "yes")
 IGNORE_USERS = {
-    u.strip().lower() for u in os.getenv("IGNORE_USERS", "").split(",") if u.strip()
+    "@lab:matrix.c30.jp",
+    *{u.strip().lower() for u in os.getenv("IGNORE_USERS", "").split(",") if u.strip()},
 }
 ADMIN_USERS = [
     u.strip().lower()
@@ -448,6 +449,8 @@ async def handle_event(room_id: str, event: dict):
 
     sender = event.get("sender", "")
     if not sender or (mx and sender == mx.user_id):
+        return
+    if sender.lower() in IGNORE_USERS:
         return
 
     if not is_recent_event(event, max_age_seconds=300):
