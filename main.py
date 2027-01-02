@@ -35,6 +35,10 @@ MATRIX_POST_ROOMS = [
     r.strip() for r in os.getenv("MATRIX_POST_ROOMS", "").split(",") if r.strip()
 ]
 AUTO_JOIN_INVITE = os.getenv("AUTO_JOIN_INVITE", "true").lower() in ("1", "true", "yes")
+IGNORE_BOT_ACCOUNTS = os.getenv("IGNORE_BOT_ACCOUNTS", "true").lower() in ("1", "true", "yes")
+IGNORE_USERS = {
+    u.strip().lower() for u in os.getenv("IGNORE_USERS", "").split(",") if u.strip()
+}
 ADMIN_USERS = [
     u.strip().lower()
     for u in os.getenv("ADMIN_USERS", "yon48,yon4800,よんぱち").split(",")
@@ -520,13 +524,20 @@ async def handle_event(room_id: str, event: dict):
             await asyncio.to_thread(mx.set_typing, room_id, False)
         return
 
-    # 2. 自分宛てメンション / コマンド判定（+LLM無しでも応答。他Bot発言は無限ループ防止のため無視）
+    # 2. 自分宛てメンション / コマンド判定（他Botユーザーからの発言は無視）
     other_bot_ids = {
-        uid for b_name, uid in BOT_USER_IDS.items()
+        uid.lower() for b_name, uid in BOT_USER_IDS.items()
         if uid and b_name != BOT_NAME
     }
-    if sender in other_bot_ids:
+    sender_low = sender.lower()
+    if sender_low in other_bot_ids or sender_low in IGNORE_USERS:
         return
+    if IGNORE_BOT_ACCOUNTS:
+        if content.get("msgtype") == "m.notice":
+            return
+        local = sender_low[1:].split(":", 1)[0] if sender_low.startswith("@") else sender_low
+        if local == "bot" or local.endswith("bot") or local.startswith("bot_") or "_bot" in local or "-bot" in local:
+            return
 
     is_for_me = await asyncio.to_thread(
         mx.is_mentioned,
