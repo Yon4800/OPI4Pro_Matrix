@@ -517,7 +517,14 @@ async def handle_event(room_id: str, event: dict):
             await asyncio.to_thread(mx.set_typing, room_id, False)
         return
 
-    # 2. 自分宛てメンション / コマンド判定 (+LLM, +M)
+    # 2. 自分宛てメンション / コマンド判定（+LLM無しでも応答。他Bot発言は無限ループ防止のため無視）
+    other_bot_ids = {
+        uid for b_name, uid in BOT_USER_IDS.items()
+        if uid and b_name != BOT_NAME
+    }
+    if sender in other_bot_ids:
+        return
+
     is_for_me = await asyncio.to_thread(
         mx.is_mentioned,
         event,
@@ -528,10 +535,8 @@ async def handle_event(room_id: str, event: dict):
     if not is_for_me:
         return
 
-    is_llm = "+LLM" in upper_text
     is_m = "+M" in upper_text
-    if not (is_llm or is_m):
-        return
+    is_llm = not is_m
 
     processed_store.add(event_id)
 
