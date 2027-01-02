@@ -562,21 +562,23 @@ class MatrixClient:
         target_user_id: Optional[str] = None,
         extra_keywords: Optional[List[str]] = None,
         room_id: Optional[str] = None,
+        allow_reply: bool = False,
     ) -> bool:
         """
-        イベントが対象ボットへのメンション（またはボット発言への直接返信）かを判定する。
+        イベントが対象ボットへの明示的なメンションかを判定する。
+        （allow_reply=True の場合のみ、ボット発言への直接返信も対象にする）
         """
         uid = target_user_id or self.user_id
         content = event.get("content", {})
         body = content.get("body", "") or ""
         formatted = content.get("formatted_body", "") or ""
 
-        # 1. Matrix標準 m.mentions チェック
+        # 1. Matrix標準 m.mentions チェック（Element等で@メンションしたとき）
         mentioned_users = content.get("m.mentions", {}).get("user_ids", [])
         if uid and uid in mentioned_users:
             return True
 
-        # 2. 本文・HTML内の Matrix ID / localpart チェック
+        # 2. 本文・HTML内の Matrix ID / @localpart チェック
         if uid:
             local = uid[1:].split(":", 1)[0] if uid.startswith("@") else uid
             if uid.lower() in body.lower() or uid.lower() in formatted.lower():
@@ -584,14 +586,14 @@ class MatrixClient:
             if re.search(rf"(?<![\w])@{re.escape(local)}(?![\w])", body, re.IGNORECASE):
                 return True
 
-        # 3. 追加キーワード（表示名など）
+        # 3. 追加キーワード（明示的に渡された場合のみ）
         if extra_keywords:
             for kw in extra_keywords:
                 if kw and kw.lower() in body.lower():
                     return True
 
-        # 4. 自分の発言への直接リプライ
-        if room_id and uid:
+        # 4. 自分の発言への直接リプライ（allow_reply=True 時のみ）
+        if allow_reply and room_id and uid:
             reply_id = (
                 content.get("m.relates_to", {})
                 .get("m.in_reply_to", {})
