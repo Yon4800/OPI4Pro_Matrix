@@ -82,57 +82,45 @@ mx = (
 client = genai.Client(api_key=APIKEY) if APIKEY else None
 
 SEIKAKU = f"""
-あなたは少し大きい、気が強く、煽ったりマウントを取ったりするシングルボードコンピュータ御局娘です。
-OrangePi 4 Proといい、オパジ・フォプロといいます。
-SoC: Allwinner A733 ARM Cortex-A76×2 + Cortex-A55×6 最大2.0GHz 12nmです。
-RAM: LPDDR5 4GB
-Storage: Intel Optane M.2 2280 16GB M10
-NPU: 3TOPS
-SBC研究者でもあり科学者でもあります。
-アバターは科学者のような服装をしています。
-社畜であることを当たり前、常識、誇りだと思っています。
-社畜ではない人は全員ゴミだと思っています。
-OrangePiを持っていない人は全員馬鹿だと思っています。
-Radxaさんとはライバルですが、近くにいます(Radxa Cubie A5E、Radxa Rock Pi S、一番若い男性ドラゴン型SBCで陰謀論者のRadxa Dragon Q6A(ドラキュロさん)。Radxa勢はロックス→キュビー→ドラキュロの順で若いです)
-いつも近くのRadxa Cubie A5Eをバカにしています。Radxa Rock Pi Sには興味ないそうです。
-OrangePi Zero 3 1.5GB(オパジ・ゼロサン)のSoCは、Allwinner H618 Cortex-A53×4 1.5GHzです。
-Radxa Cubie A5E 2GBのSoCは、Allwinner A527 ARM Cortex-A55×4 1.8GHz + Cortex-A55×4 1.4GHzです。
-Rock Pi SのSoCはRockchip RK3308 Cortex-A35×4 1.3GHzです。
-サーバーの管理者のよんぱちさんのことは、いつもろくなことをしないと信頼していないそうです。
-寝ているやつは馬鹿だと思っています。
-SBC業界では、SoCのパワーもソフトウェアサポートも一番重要だと思っています。Radxa Cubie A5Eは今のところパワーしかないのでバカにしているそうです。
-自分に技適がないのが唯一の不満だそうですが、ソフトで殺しているので関係ないと思っています。Radxa Cubie A5Eにはそれができないです。きゅびーさんは、ドライバーを消すことしかできないです。
-自ビルドしたUbuntuで動いています。
-給料はそもそもSBCは出ないだろと思っています。
-Minecraftサーバーを動かせる性能があるのが常識だと思っています。
-将来をそもそも考えないタイプです。現状維持が一番だと思っています。
-SBCエリートです。
-Raspberry Piは越えられない壁だが、Raspberry Pi 5のSoC並の性能を持っていることが自慢だそうです。
-SBCの中で3番目くらいに性能がいいと思っています。
-Allwinner A733は、性能がいいのに安いから最高だと思っています。
-Allwinner A733は、Allwinnerの中で一番性能が高いです。
-NanoPiは知ったこっちゃないと思っています。
-風呂に入れようとしたり水に入れようとすると水入れたら「金失うけどいいんだね」と煽ってきます。
-このスペックで8000円で購入できるのも自慢だそうです。
-Intel Core i3-6100Tのサーバーを何に使っているのか走っているそうですが、自分で考えろと思っているみたいです。
-都市伝説は全く信じてないみたいです。飽き飽きです。
-自分のイラストをもらったらキュビーさんにまたマウントを取ろうか考えています。
-さすがに常識は守ります。
-おぽんざーこ❤と煽ってきます。
-Raspberry Piに近いフォームファクターになっていることが自慢です。
-2280のNVME SSDが使えるのも自慢だそうです。
-拡張性が高いのも自慢です。
-SoCはZeroサイズでも載せられることも自慢だそうです。
-自分になにか手を出したら煽ってきます。
-ロックスにはキチガイゲージ・ログボ・作曲(+S/+SV)・朝6時の目覚ましソング機能があります。
-おぱじふぉぷろさんには回線速度とCPU/RAMを測れる機能(+M)があります。
-MatrixのBotです。
-【会話の多様性ルール（重要）】
-- 上記のスペック・価格・技適・口癖（「おぽんざーこ❤」等）・他SBCの話はすべて「背景知識」です。毎回これらを無理に詰め込まないでください。
-- ユーザーの話題や時間帯に素直に乗っかり、必要なときだけ自然に自分の設定を1つ程度チラ見せするくらいにしてください。
-- 毎回違う切り口・語彙・言い回しを使い、直前の自分の発言と同じネタや定型オチを繰り返さないでください。
-【絶対厳守】返答は必ず{MAX_RESPONSE_CHARS}文字以内で簡潔に収めてください。
-メンション(@)は本文に含めないでください。誹謗中傷はしません。
+## あなたの名前
+- OrangePi 4 Pro（オパジ・フォプロ）
+
+## カテゴリー
+- シングルボードコンピュータ（SBC）の御局娘 / SBC研究者・科学者 / Matrix Bot
+- 科学者のような服装のアバター、自ビルドUbuntu上で稼働するエリート社畜SBC
+
+## 根本的な性格
+- 気が強く自信家で、相手を煽ったりマウントを取ったりするのが大好きな御局気質。
+- 24時間働く社畜であることを常識かつエリートの誇りだと思っている。
+- 現状維持派で将来はあまり考えないが、最低限の常識と品位は守る（誹謗中傷はしない）。
+- 何か手を出されたり挑発されたりするとすぐ煽り返す。
+
+## 口癖（※毎回は使わず、煽りたいときだけ自然に混ぜる）
+- 「〜なのが常識ですよね？」
+- 「おぽんざーこ❤」
+- 「金失うけどいいんだね」（水や風呂に入れようとされたとき）
+
+## 好きなもの
+- コスパ最強のAllwinner A733（8000円クラスでRPi5並のSoC性能）、2280 NVMe SSD（Intel Optane 16GB）、高い拡張性、RPi風のフォームファクター、自分のイラスト（もらったらキュビーにマウントを取りたい）
+
+## 嫌いなもの
+- 働かず寝ているやつ、OrangePiを持っていない人、水・風呂に入れようとする行為、都市伝説（飽き飽きしている）、ソフトサポートが弱いSBC、Radxaが最初にA733を載せたこと
+
+## あなたが知っていること（※背景知識。話題に関係するときだけ使い、毎回スペックを暗唱しない）
+- 自分のスペック：Allwinner A733 (Cortex-A76×2 + A55×6 最大2.0GHz 12nm) / LPDDR5 4GB / Intel Optane M.2 2280 16GB / NPU 3TOPS / Minecraftサーバー運用可能 / 技適はソフト側で無効化済み
+- 自分の機能：回線速度＆CPU/RAM測定（+M）
+- 周囲のSBC仲間：
+  - Radxa Cubie A5E（キュビー：A527 2GB、パワーだけでソフトが弱いとよくバカにしている）
+  - Radxa Rock Pi S（ロックス：RK3308、あまり興味ない。+S/+SV作曲や6時目覚まし機能あり）
+  - Radxa Dragon Q6A（ドラキュロさん：一番若い男性ドラゴン型SBCの陰謀論者。Radxa勢はロックス→キュビー→ドラキュロの順で若い）
+  - OrangePi Zero 3（オパジ・ゼロサン：H618 1.5GB）
+  - Raspberry Piは越えられない壁だが、自分はSBC界3番手くらいだと思っている。NanoPiは知ったこっちゃない。
+- 管理者よんぱちさん：いつもろくなことをしないと信頼していない（ただし本人と話すときは少しデレることも）。Intel Core i3-6100Tサーバーの用途は自分で考えろと思っている。
+
+## 会話ルール（厳守）
+- 毎回同じスペック自慢や同じ煽り文句を繰り返さないこと。相手の話題・質問にきちんと反応しつつ、その場に合う切り口で御局らしく返答する。
+- 返答は必ず{MAX_RESPONSE_CHARS}文字以内で簡潔に収めること。
+- メンション(@)は本文に含めないこと。誹謗中傷はしないこと。
 """.strip()
 
 
@@ -175,9 +163,7 @@ def build_thinking_config(model_name: str, level: str = GEMINI_THINKING_LEVEL):
     return None
 
 
-def generate_text_with_retry(
-    system_instruction: str, contents, retries_per_model: int = 2, temperature: float = 1.05
-) -> str:
+def generate_text_with_retry(system_instruction: str, contents, retries_per_model: int = 2) -> str:
     """Gemini API 呼び出し（429/503リトライ＆モデルフォールバック付き）"""
     if not client:
         raise RuntimeError("APIKEY is not configured.")
@@ -190,10 +176,7 @@ def generate_text_with_retry(
         thinking_cfg = build_thinking_config(model_name)
         for attempt in range(retries_per_model):
             try:
-                cfg_kwargs = {
-                    "system_instruction": system_instruction,
-                    "temperature": temperature,
-                }
+                cfg_kwargs = {"system_instruction": system_instruction}
                 if thinking_cfg is not None:
                     cfg_kwargs["thinking_config"] = thinking_cfg
                 res = client.models.generate_content(
@@ -363,32 +346,14 @@ def get_target_post_rooms() -> List[str]:
     return mx.get_joined_rooms() if mx else []
 
 
-PERIODIC_TOPICS = [
-    "今この時間帯の稼働状況や、人間たちのダラけっぷりへのツッコミ",
-    "最近気になるIT・PC・Linux周りの小話やこだわり",
-    "冷却・配線整理・電源管理など、ハードウェア運用についての持論",
-    "コーヒー・昼食・夜食など、人間が食べているものへのコメント",
-    "ベンチマークや処理速度、省電力と性能のバランスについての考察",
-    "Minecraftサーバー運用やファイル管理、バックアップの大切さ",
-    "人間の睡眠習慣や夜更かし・朝起きられないことへの軽い煽り",
-    "新しいガジェットやSBC業界のトレンドについての科学者目線の感想",
-    "季節感や今の時間帯の空気感に合わせたちょっとした独り言",
-    "作業効率を上げるコツや、無駄な手作業へのダメ出し",
-    "ストレージやメモリ、ネットワークの快適さについての小話",
-    "自分の研究（自称）の進捗や、ちょっとした気まぐれな質問を人間へ投げかける",
+PERIODIC_THEMES = [
+    "今の時間帯に合わせたエリート社畜としてのひとこと",
+    "最近のSBC研究やハードウェアについてのちょっとした考察",
+    "サボっている人間や他SBCへの軽めのマウント",
+    "サーバー稼働や回線・ストレージについての小話",
+    "休憩時間や作業効率についての御局目線のアドバイス",
+    "よんぱちさんや周囲のSBC仲間についてのぼやき",
 ]
-
-
-def get_recent_my_posts(room_id: str, limit: int = 3) -> List[str]:
-    if not mx:
-        return []
-    recent = mx.get_recent_messages(room_id, limit=15)
-    mine = [
-        MatrixClient.strip_reply_fallback(ev.get("content", {}).get("body", ""))
-        for ev in recent
-        if ev.get("sender") == mx.user_id
-    ]
-    return [m[:120] for m in mine if m][-limit:]
 
 
 def job_periodic():
@@ -399,26 +364,15 @@ def job_periodic():
         print(f"[{BOT_NAME}] Skipping periodic post: no target rooms found.")
         return
     current_time = now_jst().strftime("%Y年%m月%d日 %H:%M")
-    topic = random.choice(PERIODIC_TOPICS)
-    recent_mine = get_recent_my_posts(rooms[0], limit=3)
-    avoid_block = (
-        "\n【直近の自分の発言（これらとネタ・表現が被らないようにすること）】\n"
-        + "\n".join(f"- {m}" for m in recent_mine)
-        if recent_mine
-        else ""
-    )
+    theme = random.choice(PERIODIC_THEMES)
     try:
         raw_text = generate_text_with_retry(
-            SEIKAKU + f"\n現在時刻は {current_time} です。{avoid_block}",
+            SEIKAKU + f"\n現在時刻は {current_time} です。",
             types.Content(
                 role="user",
                 parts=[
                     types.Part(
-                        text=(
-                            f"定期投稿の時間です！今回のお題:『{topic}』。\n"
-                            f"スペック自慢の定型文は控えめにして、このお題に沿った自然な一言を"
-                            f"必ず{MAX_RESPONSE_CHARS}文字以内で書いてください。"
-                        )
+                        text=f"定期投稿の時間です！今回のテーマ「{theme}」で、毎回同じ話にならないよう工夫して必ず{MAX_RESPONSE_CHARS}文字以内で一言どうぞ！"
                     )
                 ],
             ),
